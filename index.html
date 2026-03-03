@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Karty binarne</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 30px;
+  font-size: 40px;
+}
+
+#cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin: 50px auto;
+}
+
+/* KARTA */
+.card {
+  width: 150px;
+  height: 220px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.card.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  overflow: hidden;
+}
+
+.card-front img,
+.card-back img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.card-front {
+  background: black;
+  color: white;
+}
+
+.card-back {
+  background: white;
+  color: black;
+  transform: rotateY(180deg);
+}
+
+.card p {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+#counter {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+button {
+  background: white;
+  border: none;
+  border-radius: 30px;
+  padding: 12px 30px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+  margin: 10px;
+}
+
+button:hover {
+  background: black;
+  color: white;
+  transform: scale(1.05);
+}
+
+</style>
+</head>
+<body>
+
+<h1>Karty binarne</h1>
+
+<div id="cards"></div>
+
+<h3 id="counter">Liczba widocznych kropek: 0</h3>
+
+<p>
+Odwróć wszystkie karty:
+<button onclick="wszystkieBiale()">BIAŁA</button>
+<button onclick="wszystkieCzarne()">CZARNA</button>
+</p>
+
+<script>
+
+var maxPower = 7;
+var values = [];
+var cards = [];
+var container = document.getElementById("cards");
+var counter = document.getElementById("counter");
+
+/* GENEROWANIE KART */
+for (var i = maxPower; i >= 0; i--) {
+
+    var value = Math.pow(2, i);
+    values.push(value);
+
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var inner = document.createElement("div");
+    inner.className = "card-inner";
+
+    /* STRONA CZARNA */
+    var front = document.createElement("div");
+    front.className = "card-front";
+    front.innerHTML = `
+        <img src="s384.png">
+        <p>${value}</p>
+    `;
+
+    /* STRONA BIAŁA */
+    var back = document.createElement("div");
+    back.className = "card-back";
+    back.innerHTML = `
+        <img src="384.png">
+        <p>${value}</p>
+    `;
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    card.appendChild(inner);
+    container.appendChild(card);
+
+    card.onclick = klik;
+    cards.push(card);
+}
+
+/* KLIK */
+function klik() {
+    this.classList.toggle("flipped");
+    policz();
+}
+
+/* LICZENIE */
+function policz() {
+    var suma = 0;
+
+    for (var i = 0; i < cards.length; i++) {
+        if (cards[i].classList.contains("flipped")) {
+            suma += values[i];
+        }
+    }
+
+    counter.innerHTML = "Liczba widocznych kropek: " + suma;
+}
+
+/* WSZYSTKIE BIAŁE */
+function wszystkieBiale() {
+    for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.add("flipped");
+    }
+    policz();
+}
+
+/* WSZYSTKIE CZARNE */
+function wszystkieCzarne() {
+    for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.remove("flipped");
+    }
+    policz();
+}
+
+</script>
+
+</body>
+</html>
